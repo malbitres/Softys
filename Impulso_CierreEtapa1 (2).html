@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Impulso Canal Tradicional · Cierre Etapa 1 · Softys Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --dark:  #0a0a0a;
+      --light: #f4f4f5;
+      --blue:  #3B82F6;
+      --bluex: #BFDBFE;
+      --green: #16a34a;
+      --txt:   #18181b;
+      --mid:   #52525b;
+      --muted: #a1a1aa;
+      --white: #ffffff;
+      --bord:  #e4e4e7;
+    }
+    html, body { height: 100%; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
+    body { overflow: hidden; background: var(--dark); }
+
+    .deck { height: 100vh; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
+    .deck::-webkit-scrollbar { display: none; }
+    section { height: 100vh; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+    .dark { background: var(--dark); }
+    .light { background: var(--light); }
+
+    .sh { display: flex; justify-content: space-between; align-items: center; padding: 22px 56px; flex-shrink: 0; }
+    .bt { font-size: 16px; font-weight: 800; letter-spacing: -.3px; color: var(--txt); }
+    .be { font-size: 16px; font-weight: 700; font-style: italic; letter-spacing: 2.5px; color: var(--txt); }
+    .sf { text-align: center; padding: 11px 56px; flex-shrink: 0; font-size: 9px; font-weight: 500; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted); }
+
+    .sb { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 56px; overflow: hidden; }
+    .hl { font-size: clamp(26px,3.4vw,56px); font-weight: 900; line-height: 1.03; letter-spacing: -2px; color: var(--txt); margin-bottom: 6px; }
+    .sub { font-size: 13px; color: var(--mid); margin-bottom: 22px; }
+    .blue { color: var(--blue); }
+    .green { color: var(--green); }
+
+    .fi { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .55s ease; }
+    .fi.on { opacity: 1; transform: translateY(0); }
+
+    .card { background: var(--white); border: 1px solid var(--bord); border-radius: 14px; padding: 20px 18px; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 11px; }
+    .g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; }
+
+    /* ══ S1 COVER ══ */
+    #s1 { padding: 34px 56px; justify-content: space-between; }
+    .cbar { display: flex; justify-content: space-between; align-items: center; }
+    .cbar img { height: 28px; filter: brightness(0) invert(1); }
+    .cbar .be { color: var(--white); }
+    .cmain { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .ctitle { font-size: clamp(58px,9vw,120px); font-weight: 900; line-height: .91; letter-spacing: -6px; color: var(--white); }
+    .cline { width: 68px; height: 5px; background: var(--blue); margin: 24px 0; border-radius: 3px; }
+    /* FIX 1: gray → white on dark slides */
+    .csub { font-size: 16px; font-weight: 400; color: rgba(255,255,255,.78); }
+    .cdate { font-size: 11px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,.55); }
+
+    /* ══ S2 STATEMENT ══ */
+    .dark-stmt { font-size: clamp(36px,5.4vw,78px); font-weight: 900; letter-spacing: -3.5px; line-height: 1.04; color: var(--white); }
+    .dark-sub { margin-top: 40px; font-size: 17px; font-weight: 400; color: rgba(255,255,255,.75); letter-spacing: .5px; }
+
+    /* ══ S3 RESULTS ══ */
+    .cn { font-size: clamp(30px,3.2vw,52px); font-weight: 900; letter-spacing: -2px; color: var(--blue); line-height: 1; }
+    .cl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--mid); margin-top: 8px; }
+    .cs { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .csm-n { font-size: 22px; font-weight: 900; letter-spacing: -.8px; color: var(--txt); line-height: 1; }
+    .csm-l { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-top: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 11px; font-weight: 600; color: var(--blue); background: rgba(59,130,246,.07); border: 1px solid rgba(59,130,246,.2); border-radius: 20px; padding: 3px 12px; }
+
+    /* ══ S4 CHART ══ */
+    .cbox { background: var(--white); border: 1px solid var(--bord); border-radius: 14px; padding: 14px 18px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .cbox canvas { flex: 1; min-height: 0; }
+    .cstar { font-size: 12px; font-weight: 700; color: var(--blue); text-align: center; margin-top: 6px; }
+    .cnote { font-size: 10px; color: var(--muted); font-style: italic; text-align: center; margin-top: 3px; }
+
+    /* ══ S5 MARKET INTEL v2 - list + gallery ══ */
+    .intel-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+    .intel-list { display: flex; flex-direction: column; gap: 8px; }
+    .intel-item { background: var(--white); border: 1px solid var(--bord); border-radius: 12px; padding: 11px 14px 11px 18px; position: relative; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .intel-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 12px 0 0 12px; }
+    .intel-item.orange::before { background: #F97316; }
+    .intel-item.purple::before { background: #8B5CF6; }
+    .intel-item.red::before    { background: #DC2626; }
+    .intel-loc { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; }
+    .intel-item.orange .intel-loc { color: #F97316; }
+    .intel-item.purple .intel-loc { color: #8B5CF6; }
+    .intel-item.red    .intel-loc { color: #DC2626; }
+    .intel-brand { font-size: clamp(17px,1.9vw,26px); font-weight: 900; color: var(--txt); letter-spacing: -0.5px; line-height: 1; }
+    .intel-price { font-size: 10px; font-weight: 700; color: var(--blue); }
+    .intel-desc { font-size: 10.5px; color: var(--mid); line-height: 1.4; }
+    .photo-gallery { display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); gap: 5px; min-height: 0; }
+    .photo-cell { border-radius: 8px; overflow: hidden; background: var(--bord); min-height: 0; }
+    .photo-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .intel-footer { text-align: center; font-size: 12.5px; font-style: italic; color: var(--blue); font-weight: 700; margin-top: 8px; }
+
+    /* ══ S6 PULL CAPTADOR ══ */
+    .pullgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; flex: 1; min-height: 0; }
+    .pullcard { background: var(--white); border: 1px solid var(--bord); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 5px; }
+    .pnum { font-size: clamp(26px,2.6vw,40px); font-weight: 900; color: var(--blue); line-height: 1; }
+    .ptitle { font-size: 14.5px; font-weight: 800; color: var(--txt); }
+    .pdesc { font-size: 11.5px; color: var(--mid); line-height: 1.5; }
+    .ptag { font-size: 10px; font-weight: 700; color: var(--blue); background: rgba(59,130,246,.08); border: 1px solid rgba(59,130,246,.2); border-radius: 20px; padding: 2px 10px; width: fit-content; margin-top: 2px; }
+
+    /* ══ S7 HEATMAP ══ */
+    .s7-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+    .hm-wrap { background: var(--white); border: 1px solid var(--bord); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; gap: 6px; }
+    .hm-title { font-size: 11px; font-weight: 800; color: var(--txt); flex-shrink: 0; }
+    .hm-legend { display: flex; align-items: center; gap: 5px; font-size: 7.5px; color: var(--muted); flex-shrink: 0; }
+    .hm-leg-bar { display: flex; gap: 2px; }
+    .hm-leg-sq { width: 10px; height: 10px; border-radius: 2px; }
+    .hm-grid { display: grid; grid-template-columns: 80px repeat(7,1fr); gap: 2px; flex: 1; min-height: 0; align-content: start; overflow: hidden; }
+    .hm-ch { font-size: 7.5px; font-weight: 700; text-align: center; color: var(--mid); padding: 2px 0; text-transform: uppercase; }
+    .hm-lbl { font-size: 7px; font-weight: 600; color: var(--mid); display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 2px; }
+    .hm-cell { border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 6.5px; font-weight: 700; color: white; min-height: 15px; }
+    .hm-cell.na { background: #f0f0f0; color: #ccc !important; }
+    .insight-wrap { display: flex; flex-direction: column; gap: 7px; min-height: 0; overflow: hidden; }
+    .ins-card { background: var(--white); border: 1px solid var(--bord); border-radius: 12px; padding: 11px 14px 11px 18px; position: relative; flex-shrink: 0; }
+    .ins-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 12px 0 0 12px; }
+    .ins-card.c-blue::before   { background: var(--blue); }
+    .ins-card.c-green::before  { background: var(--green); }
+    .ins-card.c-orange::before { background: #F97316; }
+    .ins-card.c-purple::before { background: #8B5CF6; }
+    .ins-card.c-teal::before   { background: #0d9488; }
+    .ins-sem { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: var(--blue); margin-bottom: 1px; }
+    .ins-card.c-orange .ins-sem { color: #F97316; }
+    .ins-card.c-purple .ins-sem { color: #8B5CF6; }
+    .ins-card.c-teal   .ins-sem { color: #0d9488; }
+    .ins-card.c-green  .ins-sem { color: var(--green); }
+    .ins-action { font-size: 11.5px; font-weight: 700; color: var(--txt); line-height: 1.3; }
+    .ins-result { font-size: 10.5px; font-weight: 600; color: var(--green); margin-top: 2px; }
+
+    /* ══ S8 TOP MERCADOS ══ */
+    .ranks { display: flex; flex-direction: column; gap: 7px; }
+    .rr { display: flex; align-items: center; background: var(--white); border: 1px solid var(--bord); border-radius: 12px; padding: 13px 20px; gap: 16px; }
+    .rn { font-size: 24px; font-weight: 900; color: var(--blue); width: 38px; flex-shrink: 0; }
+    .ri { flex: 1; }
+    .rname { font-size: 15px; font-weight: 700; color: var(--txt); }
+    .rcity { font-size: 10.5px; color: var(--muted); }
+    .rright { text-align: right; }
+    .rcj { font-size: 18px; font-weight: 800; color: var(--txt); letter-spacing: -.3px; }
+    .rcj sup { font-size: 9.5px; font-weight: 400; color: var(--muted); }
+    .rpct { font-size: 11px; font-weight: 700; color: var(--blue); }
+
+    /* ══ S9 PRODUCT MIX ══ */
+    .mnum { font-size: clamp(32px,3.6vw,54px); font-weight: 900; letter-spacing: -2px; color: var(--blue); line-height: 1; }
+    .mprod { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--mid); margin-bottom: 10px; }
+    .mpct { font-size: 13px; font-weight: 600; color: var(--mid); margin-top: 6px; }
+    .bwrap { background: var(--white); border: 1px solid var(--bord); border-radius: 12px; padding: 16px 20px; }
+    .blbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--mid); margin-bottom: 10px; }
+    .btrack { height: 14px; border-radius: 7px; background: var(--bord); overflow: hidden; }
+    .bfill { height: 100%; border-radius: 7px; background: var(--blue); width: 0%; transition: width 1.4s cubic-bezier(.25,1,.5,1); }
+
+    /* ══ S10 VIDEO ══ */
+    #s10 .sb { align-items: center; text-align: center; gap: 24px; }
+    .vtitle { font-size: clamp(24px,3vw,46px); font-weight: 900; letter-spacing: -2px; color: var(--white); }
+    .vwrap { width: 100%; max-width: 840px; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 72px rgba(0,0,0,.7); background: #111; }
+    .vwrap video { width: 100%; display: block; max-height: 60vh; }
+
+    /* ══ S11 MÉTODO TREID (Pull) ══ */
+    .canal-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; min-height: 0; }
+    .canal-left  { display: flex; flex-direction: column; gap: 12px; }
+    .canal-card { background: var(--white); border: 1px solid var(--bord); border-radius: 14px; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .canal-card.dark-card { background: var(--txt); border-color: transparent; }
+    .canal-tag { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; padding: 3px 10px; border-radius: 20px; width: fit-content; background: rgba(59,130,246,.1); color: var(--blue); border: 1px solid rgba(59,130,246,.25); }
+    .canal-title { font-size: clamp(15px,1.7vw,22px); font-weight: 900; color: var(--txt); line-height: 1.1; }
+    .canal-card.dark-card .canal-title { color: var(--white); }
+    .canal-bullets { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .canal-b { font-size: 11px; color: var(--mid); padding-left: 13px; position: relative; line-height: 1.4; }
+    .canal-card.dark-card .canal-b { color: rgba(255,255,255,.72); }
+    .canal-b::before { content: '●'; position: absolute; left: 0; font-size: 6px; top: 3px; color: var(--muted); }
+    .canal-btn { padding: 9px 12px; border-radius: 8px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; text-align: center; margin-top: auto; }
+    .canal-btn.dark-btn { background: var(--txt); color: var(--white); border: 1px solid #333; }
+    .canal-card.dark-card .canal-btn { background: var(--blue); color: var(--white); }
+
+    /* Phone WhatsApp — iPhone style */
+    .phone-outer { display: flex; flex-direction: column; height: 100%; align-items: center; justify-content: center; gap: 8px; }
+    .phone { width: 230px; height: 100%; max-height: 520px; background: #0a0a0a; border-radius: 48px; border: 8px solid #1c1c1e; box-shadow: 0 0 0 1px #3a3a3c, 0 0 0 2px rgba(255,255,255,.06), 0 28px 72px rgba(0,0,0,.85); display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    /* Dynamic Island */
+    .phone-di { width: 90px; height: 30px; background: #000; border-radius: 0 0 20px 20px; margin: 0 auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .phone-di::after { content: ''; width: 54px; height: 18px; background: #111; border-radius: 12px; }
+    .phone-screen { flex: 1; background: #0e1117; display: flex; flex-direction: column; overflow: hidden; }
+    /* side button hints */
+    .phone::before { content: ''; position: absolute; right: -10px; top: 80px; width: 3px; height: 50px; background: #2a2a2a; border-radius: 0 2px 2px 0; }
+    .phone::after  { content: ''; position: absolute; left: -10px; top: 70px; width: 3px; height: 34px; background: #2a2a2a; border-radius: 2px 0 0 2px; }
+    /* Recommendation highlight S7 */
+    .rec-wrap { background: linear-gradient(135deg,rgba(59,130,246,.08),rgba(22,163,74,.06)); border: 1px solid rgba(59,130,246,.18); border-radius: 10px; padding: 10px 14px; flex-shrink: 0; }
+    .rec-title { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: var(--blue); margin-bottom: 7px; }
+    .rec-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+    .rec-row:last-child { margin-bottom: 0; }
+    .rec-badge { font-size: 8.5px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+    .rec-badge.low  { background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; }
+    .rec-badge.high { background: #eff6ff; color: var(--blue); border: 1px solid #93c5fd; }
+    .rec-text { font-size: 10px; color: var(--mid); line-height: 1.4; }
+    .wa-hdr { display: flex; align-items: center; gap: 7px; padding: 8px 10px; background: #1f2937; border-bottom: 1px solid rgba(255,255,255,.06); flex-shrink: 0; }
+    .wa-av { width: 26px; height: 26px; border-radius: 50%; background: #22c55e; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: white; flex-shrink: 0; }
+    .wa-nm { font-size: 9.5px; font-weight: 700; color: #fff; line-height: 1.1; }
+    .wa-st { font-size: 7.5px; color: rgba(255,255,255,.4); }
+    .wa-msgs { flex: 1; overflow-y: auto; padding: 8px 8px; display: flex; flex-direction: column; gap: 5px; scrollbar-width: none; }
+    .wa-msgs::-webkit-scrollbar { display: none; }
+    .wa-m { font-size: 9px; line-height: 1.4; max-width: 80%; padding: 5px 8px; border-radius: 7px; }
+    .wa-m.r { background: rgba(255,255,255,.08); color: rgba(255,255,255,.82); align-self: flex-start; border-radius: 2px 7px 7px 7px; }
+    .wa-m.s { background: #166534; color: rgba(255,255,255,.9); align-self: flex-end; border-radius: 7px 2px 7px 7px; }
+    .wa-snd { font-size: 7.5px; font-weight: 700; color: #4ade80; display: block; margin-bottom: 1px; }
+    .wa-ts { font-size: 6.5px; color: rgba(255,255,255,.3); text-align: right; margin-top: 2px; }
+    .wa-cap { font-size: 8.5px; color: var(--muted); text-align: center; font-style: italic; padding: 4px 0 2px; }
+    .wa-badge { display: inline-block; font-size: 7px; font-weight: 800; padding: 1px 5px; border-radius: 3px; margin-right: 3px; }
+    .wa-badge.edu { background: #2563eb; color: white; }
+    .wa-badge.promo { background: #15803d; color: white; }
+
+    /* ══ S12 CHAPTER ══ */
+    #s12 .sb { padding: 0 80px; }
+    .chap-title { font-size: clamp(42px,6.8vw,94px); font-weight: 900; letter-spacing: -4px; line-height: .95; color: var(--white); }
+    .chap-sub { font-size: clamp(34px,4.8vw,64px); font-weight: 900; letter-spacing: -3px; line-height: 1; color: var(--blue); }
+    .chap-tag { margin-top: 26px; font-size: 15px; font-style: italic; color: rgba(255,255,255,.65); }
+
+    /* ══ S13 ROADMAP ══ */
+    .roadmap { display: flex; flex-direction: column; gap: 24px; flex: 1; justify-content: center; }
+    .rm-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; }
+    .rm-step { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 14px; }
+    .rm-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+    .rm-label.gray  { color: var(--muted); }
+    .rm-label.blue1 { color: var(--blue); }
+    .rm-label.blue2 { color: #60A5FA; }
+    .rm-label.grn   { color: var(--green); }
+    .rm-title { font-size: clamp(13px,1.4vw,17px); font-weight: 800; color: var(--txt); line-height: 1.2; margin-bottom: 8px; }
+    .rm-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .rm-timeline { display: flex; align-items: center; }
+    .rm-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+    .rm-dot.gray  { background: #6b7280; }
+    .rm-dot.blue  { background: var(--blue); }
+    .rm-dot.green { background: var(--green); }
+    .rm-line { flex: 1; height: 2px; background: #d1d5db; }
+    .rm-features { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-top: 8px; }
+    .rm-feat { background: var(--white); border: 1px solid var(--bord); border-radius: 10px; padding: 10px 12px; }
+    .rm-feat-n { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--blue); margin-bottom: 3px; }
+    .rm-feat-t { font-size: 11.5px; font-weight: 700; color: var(--txt); }
+
+    /* ══ S14 CIERRE OSCURO ══ */
+    #s14 .sb { padding: 0 80px; }
+    .aqm { font-size: clamp(38px,5.8vw,80px); font-weight: 900; letter-spacing: -3.5px; line-height: 1.04; color: var(--white); }
+    .aqm span { color: var(--blue); }
+
+    /* ══ S15 CLOSING ══ */
+    #s15 .sb { padding: 0 80px; }
+    .cln { font-size: clamp(40px,6.6vw,92px); font-weight: 900; letter-spacing: -4px; line-height: 1; color: var(--white); }
+    .cln.acc { color: var(--blue); }
+    .ctag { margin-top: 48px; font-size: 12px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,.55); }
+
+    /* ══ NAV ══ */
+    #dots { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 999; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; cursor: pointer; transition: all .3s; background: rgba(255,255,255,.22); }
+    .dot.on { background: var(--blue); transform: scale(1.6); }
+    .dot.ld { background: rgba(0,0,0,.16); }
+    .dot.ld.on { background: var(--blue); transform: scale(1.6); }
+    #prog { position: fixed; top: 0; left: 0; height: 3px; background: var(--blue); width: 0%; transition: width .4s; z-index: 999; border-radius: 0 2px 2px 0; }
+  </style>
+</head>
+<body>
+<div id="prog"></div>
+<nav id="dots"></nav>
+<div class="deck" id="deck">
+
+<!-- ═══════════════════════════════ S1 COVER ═══════════════════════════════ -->
+<section class="dark" id="s1">
+  <div class="cbar">
+    <img src="./logo-treid-300x300-01-1-1.png" alt="treid" onerror="this.replaceWith(Object.assign(document.createElement('span'),{style:'font-size:17px;font-weight:900;color:#fff',textContent:'treid'}))">
+    <span class="be" style="color:var(--white)">E L I T E</span>
+  </div>
+  <div class="cmain">
+    <div class="ctitle fi">Impulso<br>Canal<br>Tradicional.</div>
+    <div class="cline fi" style="transition-delay:.18s"></div>
+    <div class="csub fi" style="transition-delay:.3s">Cierre de Etapa 1 &nbsp;·&nbsp; Softys Perú</div>
+  </div>
+  <div class="cdate fi" style="transition-delay:.44s">Marzo — Abril &nbsp; 2026</div>
+</section>
+
+<!-- ═══════════════════════════════ S2 STATEMENT ═══════════════════════════════ -->
+<section class="dark" id="s2">
+  <div class="sb" style="padding:0 80px">
+    <div class="dark-stmt fi">Conocemos Softys.<br><span class="blue">Y operamos</span><br><span class="blue">a su escala.</span></div>
+    <div class="dark-sub fi" style="transition-delay:.3s">22.187 canjes &nbsp;·&nbsp; 24 mercados &nbsp;·&nbsp; 13 provincias &nbsp;·&nbsp; 7 semanas.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ S3 RESULTADOS ═══════════════════════════════ -->
+<section class="light" id="s3">
+  <div class="sh"><span class="bt">treid</span><span class="be">E L I T E</span></div>
+  <div class="sb" style="padding-top:0;gap:9px">
+    <div>
+      <div class="hl fi">Resultados de Etapa 1.</div>
+      <div class="sub fi" style="transition-delay:.12s;margin-bottom:16px">Canjes confirmados &nbsp;·&nbsp; Marzo 02 – Abril 22, 2026</div>
+    </div>
+    <div class="g3 fi" style="transition-delay:.22s">
+      <div class="card"><div class="cn" data-count="22187" data-fmt="dot">0</div><div class="cl">Canjes totales</div><div class="cs">Nova + Elite XL</div></div>
+      <div class="card"><div class="cn" data-count="101" data-fmt="pct">0%</div><div class="cl">Cumplimiento de meta</div><div class="cs">Meta: 21.990 canjes</div></div>
+      <div class="card"><div class="cn" data-count="24" data-fmt="plain">0</div><div class="cl">Mercados atendidos</div><div class="cs">13 provincias &nbsp;·&nbsp; Todo el Perú</div></div>
+    </div>
+    <div class="g4 fi" style="transition-delay:.34s">
+      <div class="card"><div class="csm-n">13</div><div class="csm-l">Provincias</div></div>
+      <div class="card"><div class="csm-n">7</div><div class="csm-l">Semanas</div></div>
+      <div class="card"><div class="csm-n">+34K</div><div class="csm-l">Planchas Elite</div></div>
+      <div class="card"><div class="csm-n">100%</div><div class="csm-l">Asistencia</div></div>
+    </div>
+    <div class="chips fi" style="transition-delay:.46s">
+      <span class="chip">Lima</span><span class="chip">Trujillo</span><span class="chip">Piura</span><span class="chip">Huancayo</span><span class="chip">Cusco</span><span class="chip">Iquitos</span><span class="chip">Pucallpa</span><span class="chip">Chiclayo</span><span class="chip">Arequipa</span><span class="chip">Tacna</span><span class="chip">Sullana</span><span class="chip">Ica</span><span class="chip">Huacho</span>
+    </div>
+  </div>
+  <div class="sf">CONFIDENCIAL &nbsp;·&nbsp; Preparado para Softys Perú &nbsp;·&nbsp; Elaborado por Treid Perú SAC</div>
+</section>
+
+<!-- ═══════════════════════════════ S4 CHART ═══════════════════════════════ -->
+<section class="light" id="s4">
+  <div class="sh"><span class="bt">treid</span><span class="be">E L I T E</span></div>
+  <div class="sb" style="padding-top:0">
+    <div class="hl fi" style="font-size:clamp(22px,2.8vw,46px)">Partimos fuerte. Y crecimos cada semana.</div>
+    <div class="sub fi" style="transition-delay:.12s">De 2.600 canjes en S1 a 4.774 en S6 — peak histórico. S7 con menos mercados activos.</div>
+    <div class="cbox fi" style="transition-delay:.22s"><canvas id="wChart"></canvas></div>
+    <div class="cstar fi" style="transition-delay:.36s">★ S6: Peak histórico &nbsp;·&nbsp; 4.774 canjes &nbsp;·&nbsp; 132% cumplimiento</div>
+    <div class="cnote fi" style="transition-delay:.42s">* S5: solo 4 días operativos (Semana Santa) &nbsp;·&nbsp; ** S7: Iquitos + Cusco + 2 mercados nuevos (Ica, Huacho)</div>
+  </div>
+  <div class="sf">CONFIDENCIAL &nbsp;·&nbsp; Preparado para Softys Perú &nbsp;·&nbsp; Elaborado por Treid Perú SAC</div>
+</section>
+
+<!-- ═══════════════════════════════ S5 MARKET INTEL ═══════════════════════════════ -->
+<section class="light" id="s5">
+  <div class="sh"><span class="bt">treid</span><span class="be">E L I T E</span></div>
+  <div class="sb" style="padding-top:0;gap:10px">
+    <div>
+      <div class="hl fi">También notamos las acciones de la competencia para reaccionar.</div>
+      <div class="sub fi" style="transition-delay:.12s;margin-bottom:12px">Inteligencia competitiva detectada en terreno — marca, precio y táctica</div>
+    </div>
+    <div class="intel-split fi" style="transition-delay:.22s">
+      <!-- Left: 3 market items -->
+      <div class="intel-list">
+        <div class="intel-item orange">
+          <div class="intel-brand">Suave Rinde Max</div>
+          <div class="intel-price">Campaña Yape activa · presencia en góndola</div>
+          <div class="intel-desc">Suave reaccionó a la campaña y sumó su campaña de Yape. El equipo lo notificó incluso antes de que la campaña arrancara.</div>
+        </div>
+        <div class="intel-item purple">
+          <div class="intel-brand">Paracas Black</div>
+          <div class="intel-price">Fuerte comunicación en precio · genera ruido</div>
+          <div class="intel-desc">Tienen muy buena comunicación en precio, esto genera ruido. En casos donde vimos estas acciones logramos hacer ajustes en mecánicas que aumentaron cumplimientos. Ejemplo: Belén pasó de un 34% a un 75%.</div>
+        </div>
+        <div class="intel-item red">
+          <div class="intel-brand">Suave</div>
+          <div class="intel-price">Mercaderistas apoyan rotación agresiva en punto</div>
+          <div class="intel-desc">Notamos que los mercaderistas apoyan fuertemente la rotación retirando el stock del local, lo venden al consumidor y posteriormente le devuelven el dinero al mayorista. Esto lo contrarrestamos en varias ocasiones con la caravana. Recomendación directa de Keylla y el equipo Softys.</div>
+        </div>
+      </div>
+      <!-- Right: photo gallery — all evidence -->
+      <div class="photo-gallery">
+        <div class="photo-cell"><img src="./WhatsApp Image 2026-05-05 at 14.57.20.jpeg" alt="Evidencia 1"></div>
+        <div class="photo-cell"><img src="./WhatsApp Image 2026-05-05 at 14.57.21.jpeg" alt="Evidencia 2"></div>
+        <div class="photo-cell"><img src="./WhatsApp Image 2026-05-05 at 14.57.21 (1).jpeg" alt="Evidencia 3"></div>
+        <div class="photo-cell"><img src="./WhatsApp Image 2026-05-05 at 14.57.21 (2).jpeg" alt="Evidencia 4"></div>
+        <div class="photo-cell"><img src="./WhatsApp Image 2026-05-05 at 14.57.21 (3).jpeg" alt="Evidencia 5"></div>
+        <div class="photo-cell"><img src="./WhatsApp Image 2026-05-05 at 14.57.21 (4).jpeg" alt="Evidencia 6"></div>
+        <div class="photo-cell"><img src="./WhatsApp Image 2026-05-05 at 15.24.40.jpeg" alt="Evidencia 7"></div>
+        <div class="photo-cell"><img src="./WhatsApp Image 2026-05-05 at 15.24.44.jpeg" alt="Evidencia 8"></div>
+        <div class="photo-cell"><img src="./WhatsApp Image 2026-05-05 at 15.24.52.jpeg" alt="Evidencia 9"></div>
+      </div>
+    </div>
+    <div class="intel-footer fi" style="transition-delay:.36s">Y eso, sistematizado, es el Método Treid.</div>
+  </div>
+  <div class="sf">CONFIDENCIAL &nbsp;·&nbsp; Preparado para Softys Perú &nbsp;·&nbsp; Elaborado por Treid Perú SAC</div>
+</section>
+
+<!-- ═══════════════════════════════ S7 HEATMAP ═══════════════════════════════ -->
+<section class="light" id="s7">
+  <div class="sh"><span class="bt">treid</span><span class="be">E L I T E</span></div>
+  <div class="sb" style="padding-top:0;gap:10px">
+    <div>
+      <div class="hl fi">El ciclo de mejora continua.</div>
+      <div class="sub fi" style="transition-delay:.12s;margin-bottom:10px">Heatmap de cumplimiento por mercado · Cada señal convertida en acción en &lt;48 h</div>
+    </div>
+    <div class="s7-layout fi" style="transition-delay:.22s">
+      <div class="hm-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+          <div class="hm-title">Cumplimiento % por mercado y semana <span style="font-weight:400;color:var(--muted);font-size:8px">(meta = 30 canjes/día)</span></div>
+          <div class="hm-legend"><span>Bajo</span><div class="hm-leg-bar"><div class="hm-leg-sq" style="background:#ef4444"></div><div class="hm-leg-sq" style="background:#f97316"></div><div class="hm-leg-sq" style="background:#eab308"></div><div class="hm-leg-sq" style="background:#16a34a"></div><div class="hm-leg-sq" style="background:#1d4ed8"></div></div><span>Alto</span></div>
+        </div>
+        <div class="hm-grid" id="hm"></div>
+      </div>
+      <div class="insight-wrap">
+        <div class="ins-card c-blue">
+          <div class="ins-sem">S1 → S2</div>
+          <div class="ins-action">Dashboard monetario en Power BI con precios sugeridos XL / Celeste</div>
+          <div class="ins-result">✓ Promedio semanal sube 74.6% → 85.9%</div>
+        </div>
+        <div class="ins-card c-orange">
+          <div class="ins-sem">S2 → S3</div>
+          <div class="ins-action">Cambio de mecánica en Belén · Recurso de Ayacucho reubicado a Piura</div>
+          <div class="ins-result">✓ Belén 34% → 73% · Capullanas 127% · Sullana entra al top</div>
+        </div>
+        <div class="ins-card c-purple">
+          <div class="ins-sem">S3 → S4</div>
+          <div class="ins-action">Combos Elite Dúo + Celeste/XL para mercados de sierra</div>
+          <div class="ins-result">✓ Raúl Porras 27% → 87% · S4 peak intermedio: 115.4% prom.</div>
+        </div>
+        <div class="ins-card c-teal">
+          <div class="ins-sem">S4 → S5</div>
+          <div class="ins-action">Ajuste de rutas tras caída en S5 — refuerzo en mercados Lima</div>
+          <div class="ins-result">✓ Lima mantiene base sólida para el sprint final</div>
+        </div>
+        <div class="ins-card c-green">
+          <div class="ins-sem">S5 → S6</div>
+          <div class="ins-action">Nuevo cambio de mecánica en Ejército y Raúl Porras — ejecución el mismo sábado</div>
+          <div class="ins-result">✓ S6: 4.774 canjes · 132% prom. · peak histórico de la campaña</div>
+        </div>
+        <!-- Recommendation highlight -->
+        <div class="rec-wrap">
+          <div class="rec-title">💡 Propuesta mecánica Etapa 2</div>
+          <div class="rec-row">
+            <span class="rec-badge low">Mercados bajos</span>
+            <span class="rec-text">Canjes cruzados · ½ plancha = 1 lata de atún, incentivando rotación acorde al volumen del mercado</span>
+          </div>
+          <div class="rec-row">
+            <span class="rec-badge high">Top performers</span>
+            <span class="rec-text">Base mayor · Palermo (43 canj/día): 3 planchas → Elite XL · 2 planchas → Nova</span>
+          </div>
+          <div class="rec-row">
+            <span class="rec-badge" style="background:#fdf4ff;color:#7c3aed;border:1px solid #c4b5fd">Dinámicas locales</span>
+            <span class="rec-text">Activar según fechas y comportamiento del mercado. Ejemplo: ICA solo fin de semana → mejores resultados. Entender la dinámica de cada plaza.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sf">CONFIDENCIAL &nbsp;·&nbsp; Preparado para Softys Perú &nbsp;·&nbsp; Elaborado por Treid Perú SAC</div>
+</section>
+<script>
+(function(){
+  const data=[
+    ["PALERMO",98.3,126.7,110.6,141.7,130.0,260.0,127.8],
+    ["HERMELINDA",102.8,119.4,118.9,143.3,137.5,225.6,126.7],
+    ["JOSE OLAYA",100.6,56.7,97.2,136.7,85.8,235.0,106.7],
+    ["PRODUCTORES 1",106.7,103.3,115.0,125.6,115.0,137.8,156.7],
+    ["PRODUCTORES 2",90.6,117.2,106.1,120.6,110.0,132.8,127.8],
+    ["UNICACHI SUR",76.1,102.8,108.3,200.0,91.7,126.1,98.9],
+    ["UNICACHI NORTE",83.3,93.9,98.9,143.9,95.0,143.9,140.0],
+    ["CAQUETA",101.7,135.6,96.1,136.1,101.7,115.0,124.4],
+    ["MOSHOQUEQUE",106.7,110.0,95.0,138.3,96.7,120.6,101.1],
+    ["MOD. CHICLAYO",100.0,100.0,100.0,115.6,100.0,122.8,108.9],
+    ["CAPULLANAS",90.0,111.7,126.7,150.0,115.0,159.4,98.9],
+    ["SULLANA",75.0,99.4,107.8,115.0,110.8,117.2,104.4],
+    ["MODELO PIURA",88.3,105.0,102.2,113.3,92.5,107.8,100.0],
+    ["HUAMANTAGA 1",61.7,82.2,88.3,106.7,96.7,145.0,122.2],
+    ["HUAMANTAGA 2",63.3,77.8,82.2,92.8,92.5,130.0,136.7],
+    ["PARADA",93.3,89.4,67.2,133.9,92.5,112.8,120.0],
+    ["RAUL PORRAS",26.7,63.3,66.7,86.7,76.7,182.2,113.3],
+    ["BELEN",null,34.0,72.8,75.3,85.8,42.2,44.4],
+    ["EJERCITO",49.4,77.2,null,61.1,53.3,58.9,41.1],
+    ["LA PERLA",32.2,57.8,24.4,40.8,38.9,63.3,null],
+    ["MAYORISTA KM6",13.9,17.3,22.0,46.7,24.2,36.7,null],
+    ["NERY GARCIA",5.6,10.0,7.8,null,null,null,null],
+  ];
+  const labels=['S1','S2','S3','S4','S5','S6','S7'];
+  const grid=document.getElementById('hm');
+  if(!grid)return;
+  function color(v){if(v<50)return'#ef4444';if(v<80)return'#f97316';if(v<100)return'#eab308';if(v<130)return'#16a34a';return'#1d4ed8';}
+  const blank=document.createElement('div');grid.appendChild(blank);
+  labels.forEach(l=>{const d=document.createElement('div');d.className='hm-ch';d.textContent=l;grid.appendChild(d);});
+  data.forEach(row=>{
+    const lbl=document.createElement('div');lbl.className='hm-lbl';lbl.textContent=row[0];grid.appendChild(lbl);
+    for(let i=1;i<=7;i++){const v=row[i];const c=document.createElement('div');
+      if(v===null){c.className='hm-cell na';c.textContent='—';c.style.color='#ccc';}
+      else{c.className='hm-cell';c.style.background=color(v);c.textContent=Math.round(v)+'%';}
+      grid.appendChild(c);}
+  });
+})();
+</script>
+
+<!-- ═══════════════════════════════ S8 TOP MERCADOS ═══════════════════════════════ -->
+<section class="light" id="s8">
+  <div class="sh"><span class="bt">treid</span><span class="be">E L I T E</span></div>
+  <div class="sb" style="padding-top:0">
+    <div class="hl fi" style="margin-bottom:6px">Los mercados<br>que lideraron.</div>
+    <div class="sub fi" style="transition-delay:.12s">Por canjes acumulados &nbsp;·&nbsp; Marzo–Abril 2026</div>
+    <div class="ranks fi" style="transition-delay:.22s">
+      <div class="rr"><div class="rn">01</div><div class="ri"><div class="rname">Palermo</div><div class="rcity">Trujillo</div></div><div class="rright"><div class="rcj">1.598<sup> canjes</sup></div><div class="rpct">144% &nbsp;·&nbsp; 43/día</div></div></div>
+      <div class="rr"><div class="rn">02</div><div class="ri"><div class="rname">Hermelinda</div><div class="rcity">Trujillo</div></div><div class="rright"><div class="rcj">1.557<sup> canjes</sup></div><div class="rpct">140% &nbsp;·&nbsp; 42/día</div></div></div>
+      <div class="rr"><div class="rn">03</div><div class="ri"><div class="rname">Productores 1</div><div class="rcity">Lima</div></div><div class="rright"><div class="rcj">1.338<sup> canjes</sup></div><div class="rpct">120.5% &nbsp;·&nbsp; 36/día</div></div></div>
+      <div class="rr"><div class="rn">04</div><div class="ri"><div class="rname">José Olaya</div><div class="rcity">Huancayo</div></div><div class="rright"><div class="rcj">1.326<sup> canjes</sup></div><div class="rpct">119.5% &nbsp;·&nbsp; 36/día</div></div></div>
+      <div class="rr"><div class="rn">05</div><div class="ri"><div class="rname">Unicachi Sur</div><div class="rcity">Lima</div></div><div class="rright"><div class="rcj">1.303<sup> canjes</sup></div><div class="rpct">117.4% &nbsp;·&nbsp; 35/día</div></div></div>
+    </div>
+  </div>
+  <div class="sf">CONFIDENCIAL &nbsp;·&nbsp; Preparado para Softys Perú &nbsp;·&nbsp; Elaborado por Treid Perú SAC</div>
+</section>
+
+<!-- ═══════════════════════════════ S9 PRODUCT MIX ═══════════════════════════════ -->
+<section class="light" id="s9">
+  <div class="sh"><span class="bt">treid</span><span class="be">E L I T E</span></div>
+  <div class="sb" style="padding-top:0">
+    <div class="hl fi">XL lideró.<br>Nova creció.</div>
+    <div class="sub fi" style="transition-delay:.12s">Distribución de 22.187 canjes por producto</div>
+    <div class="g2 fi" style="transition-delay:.22s;margin-bottom:13px">
+      <div class="card"><div class="mprod">Elite XL</div><div class="mnum">12.452</div><div class="mpct">56.1% del total</div></div>
+      <div class="card"><div class="mprod">Papel Toalla Nova</div><div class="mnum" style="color:var(--txt)">9.735</div><div class="mpct">43.9% del total</div></div>
+    </div>
+    <div class="bwrap fi" style="transition-delay:.34s">
+      <div class="blbl"><span>Elite XL &nbsp;·&nbsp; 56.1%</span><span>Nova &nbsp;·&nbsp; 43.9%</span></div>
+      <div class="btrack"><div class="bfill" id="bfill"></div></div>
+    </div>
+  </div>
+  <div class="sf">CONFIDENCIAL &nbsp;·&nbsp; Preparado para Softys Perú &nbsp;·&nbsp; Elaborado por Treid Perú SAC</div>
+</section>
+
+<!-- ═══════════════════════════════ S10 VIDEO ═══════════════════════════════ -->
+<section class="dark" id="s10">
+  <div class="sb">
+    <div class="vtitle fi">La campaña en 54 segundos.</div>
+    <div class="vwrap fi" style="transition-delay:.2s">
+      <video controls playsinline preload="metadata">
+        <source src="./TREID - ELITE (TEXTOS).mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ S11 MÉTODO TREID (PULL) ═══════════════════════════════ -->
+<section class="light" id="s11">
+  <div class="sh"><span class="bt">treid</span><span class="be">E L I T E</span></div>
+  <div class="sb" style="padding-top:0;gap:10px">
+    <div>
+      <div class="hl fi">No solo entregamos canjes.<br>Entregamos una red.</div>
+      <div class="sub fi" style="transition-delay:.12s;margin-bottom:12px">Dos mecanismos Pull operando en paralelo. El segundo es el activo de Etapa 2.</div>
+    </div>
+    <div class="canal-layout fi" style="transition-delay:.22s">
+      <!-- Left 50%: two cards stacked -->
+      <div class="canal-left">
+        <!-- Pull 1: Captación directa -->
+        <div class="canal-card">
+          <div class="canal-tag">Pull · Captación directa</div>
+          <div class="canal-title">Promotora en terreno</div>
+          <div class="canal-bullets">
+            <div class="canal-b">Captadora detecta consumidor en el punto</div>
+            <div class="canal-b">Abordaje directo + demostración del producto</div>
+            <div class="canal-b">Activación inmediata del canje en el momento</div>
+            <div class="canal-b">Levantamiento de contacto y preferencia del tendero</div>
+          </div>
+          <div class="canal-btn dark-btn">Mayoría de canjes hoy</div>
+        </div>
+        <!-- Pull 2: Derivados desde PDV -->
+        <div class="canal-card dark-card">
+          <div class="canal-tag" style="background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.4)">Pull · Derivados desde PDV</div>
+          <div class="canal-title">La bodega nos llama</div>
+          <div class="canal-bullets">
+            <div class="canal-b">El local detecta la oportunidad de canje</div>
+            <div class="canal-b">Solicita vía WhatsApp a la canjista</div>
+            <div class="canal-b">La canjista ejecuta el canje en minutos</div>
+            <div class="canal-b">Cada derivación suma a la base activa Pull</div>
+          </div>
+          <div class="canal-btn">El activo Etapa 2</div>
+        </div>
+      </div>
+      <!-- Right 50%: iPhone full height -->
+      <div class="phone-outer">
+        <div class="phone">
+          <div class="phone-di"></div>
+          <div class="phone-screen">
+            <div class="wa-hdr">
+              <div class="wa-av">S</div>
+              <div><div class="wa-nm">Softys Canal Directo</div><div class="wa-st">42 bodegas · en línea</div></div>
+            </div>
+            <div class="wa-msgs" id="waScroll">
+              <div class="wa-m r"><span class="wa-snd">Bodega Don José · Hermelinda</span>Tengo cliente que quiere canjear 4 Elite XL ¿pueden venir?<div class="wa-ts">10:24</div></div>
+              <div class="wa-m s">¡Listo! Canjista va en camino 🏃 5 min<div class="wa-ts">10:25 ✓✓</div></div>
+              <div class="wa-m r"><span class="wa-snd">Puesto #42 · Productores</span>Necesito restock de Nova y que arreglen exhibición<div class="wa-ts">10:31</div></div>
+              <div class="wa-m s">Canjista en ruta. Stock confirmado ✓✓<div class="wa-ts">10:32</div></div>
+              <div class="wa-m r" style="background:rgba(37,99,235,.15)"><span class="wa-snd" style="color:#60a5fa">📚 Cápsula <span class="wa-badge edu">EDUCATIVA</span></span>¿Sabías que Elite XL rinde 3x más que un papel estándar? Compártelo con tus clientes.<div class="wa-ts">11:00</div></div>
+              <div class="wa-m r"><span class="wa-snd">Sra. Rosa · Capullanas</span>Responde: ¿Cuál es el producto Elite más pedido en tu local?<div class="wa-ts">11:02</div></div>
+              <div class="wa-m s">¡El XL Celeste siempre! Lo piden mucho 💪<div class="wa-ts">11:05</div></div>
+              <div class="wa-m r" style="background:rgba(21,128,61,.15)"><span class="wa-snd" style="color:#4ade80">🎁 Promo <span class="wa-badge promo">INCENTIVO</span></span>Por 6 canjes esta semana ganas kit Elite premium. 🏆 Top 3 bodegas reciben sello "Punto Elite"<div class="wa-ts">11:08</div></div>
+              <div class="wa-m r"><span class="wa-snd">Sra. Rosa · Capullanas</span>Yo voy por los 6 canjes esta semana 💪🔥<div class="wa-ts">11:14</div></div>
+              <div class="wa-m r"><span class="wa-snd">Don Carlos · Moshoqueque</span>Me llegaron 2 clientes. ¿Pueden mandar una canjista? Tengo clientes ahora<div class="wa-ts">14:22</div></div>
+              <div class="wa-m s">¡En breves está yendo! Canjista salió del mercado 🏃✅<div class="wa-ts">14:23</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="wa-cap">WhatsApp Softys ↔ Bodega</div>
+      </div>
+    </div>
+  </div>
+  <div class="sf">CONFIDENCIAL &nbsp;·&nbsp; Preparado para Softys Perú &nbsp;·&nbsp; Elaborado por Treid Perú SAC</div>
+</section>
+
+<!-- ═══════════════════════════════ S12 CHAPTER ETAPA 2 ═══════════════════════════════ -->
+<section class="dark" id="s12">
+  <div class="sb" style="padding:0 80px">
+    <div class="chap-title fi">Etapa 2.</div>
+    <div class="chap-sub fi" style="transition-delay:.18s">Un canal directo<br>Softys ↔ Bodega.</div>
+    <div class="chap-tag fi" style="transition-delay:.36s">Sin intermediarios. Con datos. Con escala.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ S13 LOYALTY ═══════════════════════════════ -->
+<section class="light" id="s13">
+  <div class="sh"><span class="bt">treid</span><span class="be">E L I T E</span></div>
+  <div class="sb" style="padding-top:0;gap:14px">
+    <div>
+      <div class="hl fi" style="font-size:clamp(24px,3vw,48px)">La base ya está. Ahora la activamos.</div>
+      <div class="sub fi" style="transition-delay:.12s">312 mayoristas con canal directo WhatsApp — construido en Etapa 1. El mayorista se convierte en vendedor activo de la marca.</div>
+    </div>
+    <!-- Central concept -->
+    <div class="fi" style="transition-delay:.2s;background:var(--txt);border-radius:16px;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px">
+      <div style="flex-shrink:0">
+        <div style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:6px">El concepto</div>
+        <div style="font-size:clamp(28px,3.8vw,52px);font-weight:900;letter-spacing:-2px;color:var(--white);line-height:1">Me das.<br><span style="color:var(--blue)">Yo te doy.</span></div>
+      </div>
+      <!-- Reward tiers -->
+      <div style="display:flex;gap:10px;flex:1;justify-content:center">
+        <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 16px;text-align:center;min-width:100px">
+          <div style="font-size:22px;font-weight:900;color:var(--blue);line-height:1">5</div>
+          <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px;margin:3px 0">canjes</div>
+          <div style="font-size:11px;font-weight:700;color:var(--white)">Reward A</div>
+        </div>
+        <div style="background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);border-radius:12px;padding:12px 16px;text-align:center;min-width:100px">
+          <div style="font-size:22px;font-weight:900;color:var(--blue);line-height:1">10</div>
+          <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px;margin:3px 0">canjes</div>
+          <div style="font-size:11px;font-weight:700;color:var(--white)">Reward B</div>
+        </div>
+        <div style="background:rgba(22,163,74,.15);border:1px solid rgba(22,163,74,.3);border-radius:12px;padding:12px 16px;text-align:center;min-width:100px">
+          <div style="font-size:22px;font-weight:900;color:#4ade80;line-height:1">15</div>
+          <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px;margin:3px 0">canjes</div>
+          <div style="font-size:11px;font-weight:700;color:var(--white)">Reward C</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,.6);max-width:260px;line-height:1.6;text-align:right">Objetivos diarios. Rewards <strong style="color:var(--white)">inmediatos</strong>. Sin burocracia. El mayorista trabaja la marca porque le conviene.</div>
+    </div>
+    <!-- 3 benefit cards -->
+    <div class="g3 fi" style="transition-delay:.32s">
+      <div class="card" style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:22px">⚡</div>
+        <div style="font-size:13px;font-weight:800;color:var(--txt)">Metas Flash</div>
+        <div style="font-size:11px;color:var(--mid);line-height:1.5">Canal centralizado para promos y metas volantes de alto impacto en el sell-out del mayorista — y por ende en el sell-in de Softys.</div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:22px">📋</div>
+        <div style="font-size:13px;font-weight:800;color:var(--txt)">Data del Bodeguero</div>
+        <div style="font-size:11px;color:var(--mid);line-height:1.5">Levantamos el perfil del bodeguero a través del mayorista, generando engagement y conociendo mejor a quien es la fuente principal de comunicación con el consumidor final.</div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:22px">📡</div>
+        <div style="font-size:13px;font-weight:800;color:var(--txt)">Canal Permanente</div>
+        <div style="font-size:11px;color:var(--mid);line-height:1.5"><strong style="color:var(--txt)">Hoy:</strong> 312 PDV activos en 24 mercados sin presencia física. <strong style="color:var(--txt)">Mañana:</strong> toda la base de bodegueros del mayorista interactuando directamente con la marca.</div>
+      </div>
+    </div>
+  </div>
+  <div class="sf">CONFIDENCIAL &nbsp;·&nbsp; Preparado para Softys Perú &nbsp;·&nbsp; Elaborado por Treid Perú SAC</div>
+</section>
+
+<!-- ═══════════════════════════════ S14 CIERRE ═══════════════════════════════ -->
+<section class="dark" id="s14">
+  <div class="sb" style="padding:0 80px">
+    <div class="cln fi">Hicimos +22.187 canjes.</div>
+    <div class="cln acc fi" style="transition-delay:.18s">Vendimos +34.000 planchas.</div>
+    <div class="cln fi" style="transition-delay:.36s">Logramos un 101%.</div>
+    <div class="cln acc fi" style="transition-delay:.54s;font-size:clamp(34px,5vw,72px)">Vamos por más.</div>
+  </div>
+</section>
+
+</div><!-- /.deck -->
+
+<script>
+  const sections=[...document.querySelectorAll('section')];
+  const dotsEl=document.getElementById('dots');
+  const progEl=document.getElementById('prog');
+  const darkIds=new Set(['s1','s2','s10','s12','s14']);
+
+  sections.forEach((sec,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(darkIds.has(sec.id)?'':' ld');
+    d.addEventListener('click',()=>sec.scrollIntoView({behavior:'smooth'}));
+    dotsEl.appendChild(d);
+  });
+  const dots=[...dotsEl.querySelectorAll('.dot')];
+
+  function setActive(idx){
+    dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
+    progEl.style.width=(sections.length>1?idx/(sections.length-1)*100:100)+'%';
+  }
+
+  let cur=0;
+  document.addEventListener('keydown',e=>{
+    const fwd=['ArrowDown','ArrowRight','PageDown',' '].includes(e.key);
+    const bwd=['ArrowUp','ArrowLeft','PageUp'].includes(e.key);
+    if(fwd||bwd)e.preventDefault();
+    if(fwd&&cur<sections.length-1){cur++;sections[cur].scrollIntoView({behavior:'smooth'});}
+    if(bwd&&cur>0){cur--;sections[cur].scrollIntoView({behavior:'smooth'});}
+  });
+
+  // Chart with trend line (FIX 2)
+  let chartDone=false;
+  function buildChart(){
+    if(chartDone)return;chartDone=true;
+    const vals=[2600,3073,3018,4238,2273,4774,1899];
+    // Trend line: linear regression using S1,S2,S3,S4,S6 (omitting S5,S7)
+    // slope≈456, intercept≈2538 → perfectly straight upward line
+    const trend=[2538,2994,3450,3906,4362,4818,null];
+    new Chart(document.getElementById('wChart').getContext('2d'),{
+      type:'bar',
+      data:{
+        labels:['S1','S2','S3','S4','S5*','S6','S7**'],
+        datasets:[
+          {
+            type:'bar',
+            data:vals,
+            backgroundColor:vals.map((_,i)=>i===5?'#3B82F6':i===6?'#CBD5E1':'#BFDBFE'),
+            borderRadius:7,
+            borderSkipped:false,
+            order:2
+          },
+          {
+            type:'line',
+            data:trend,
+            borderColor:'#1d4ed8',
+            borderWidth:2.5,
+            pointRadius:3,
+            pointBackgroundColor:'#1d4ed8',
+            pointBorderColor:'#fff',
+            pointBorderWidth:1.5,
+            fill:false,
+            tension:0,
+            order:0,
+            label:'Tendencia S1–S6'
+          }
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        animation:{duration:1100,easing:'easeOutQuart'},
+        plugins:{
+          legend:{
+            display:true,
+            position:'top',
+            align:'end',
+            labels:{
+              filter:i=>i.text==='Tendencia S1–S6',
+              font:{family:'Inter',size:10},
+              color:'#1d4ed8',
+              boxWidth:20,
+              boxHeight:2
+            }
+          },
+          tooltip:{callbacks:{label:c=>c.dataset.type==='line'?` Tendencia: ${c.raw?.toLocaleString('es-PE')}`:(` ${c.raw?.toLocaleString('es-PE')} canjes`)}}
+        },
+        scales:{
+          x:{grid:{display:false},ticks:{font:{family:'Inter',weight:'600',size:11},color:'#52525b'}},
+          y:{max:5800,grid:{color:'#ececec'},ticks:{font:{family:'Inter',size:10},color:'#a1a1aa',callback:v=>v.toLocaleString('es-PE')}}
+        }
+      },
+      plugins:[{id:'lbl',afterDatasetsDraw(ch){
+        const{ctx:c,data:d}=ch;
+        ch.getDatasetMeta(0).data.forEach((bar,i)=>{
+          const v=d.datasets[0].data[i];
+          c.save();c.fillStyle='#18181b';c.font='700 11px Inter';c.textAlign='center';
+          c.fillText(v.toLocaleString('es-PE'),bar.x,bar.y-7);c.restore();
+        });
+      }}]
+    });
+  }
+
+  // Counters
+  let cntDone=false;
+  function runCounters(sec){
+    if(cntDone)return;cntDone=true;
+    sec.querySelectorAll('[data-count]').forEach(el=>{
+      const tgt=parseInt(el.dataset.count),fmt=el.dataset.fmt,t0=performance.now();
+      const tick=now=>{
+        const p=Math.min((now-t0)/1400,1),ease=1-(1-p)**3,v=Math.round(ease*tgt);
+        el.textContent=fmt==='dot'?v.toLocaleString('es-PE'):fmt==='pct'?v+'%':v;
+        if(p<1)requestAnimationFrame(tick);
+      };requestAnimationFrame(tick);
+    });
+  }
+
+  // Mix bar
+  let barDone=false;
+  function animBar(){if(barDone)return;barDone=true;setTimeout(()=>{document.getElementById('bfill').style.width='56.1%';},450);}
+
+  // WhatsApp scroll is manual — scroll to bottom on load so messages are visible
+  function initWA(){
+    const el=document.getElementById('waScroll');
+    if(!el)return;
+    setTimeout(()=>{ el.scrollTop=el.scrollHeight; },200);
+  }
+
+  // Observer
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(!entry.isIntersecting)return;
+      const idx=sections.indexOf(entry.target);
+      cur=idx;setActive(idx);
+      setTimeout(()=>{entry.target.querySelectorAll('.fi').forEach(el=>el.classList.add('on'));},60);
+      if(entry.target.id==='s3')setTimeout(()=>runCounters(entry.target),300);
+      if(entry.target.id==='s4')setTimeout(buildChart,300);
+      if(entry.target.id==='s9')setTimeout(animBar,300);
+      if(entry.target.id==='s11')setTimeout(initWA,400);
+    });
+  },{threshold:0.55});
+
+  sections.forEach(s=>io.observe(s));
+  setActive(0);
+  setTimeout(()=>{sections[0].querySelectorAll('.fi').forEach(el=>el.classList.add('on'));},200);
+</script>
+</body>
+</html>
